@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Parking Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">🏠 Dashboard</a>
+        <a href="pages/add-vehicle.html">➕ Add Vehicle</a>
+        <a href="pages/active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="pages/exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="pages/waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="pages/search.html">🔍 Search Vehicle</a>
+        <a href="pages/recent-exits.html">📋 Recent Exits</a>
+        <a href="pages/parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h1>Parking Dashboard</h1>
+        <div id="cards">
+            <!-- Cards will be loaded here -->
+        </div>
+    </div>
+    <script src="js/common.js"></script>
+    <script>
+        async function loadDashboard() {
+            const cardsDiv = document.getElementById('cards');
+            cardsDiv.innerHTML = '<div class="loading">Loading dashboard...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                const occupancyPercent = data.total > 0 ? Math.round((data.occupied / data.total) * 100) : 0;
+                cardsDiv.innerHTML = `
+                    <div class="card">
+                        <div class="card-icon">🏢</div>
+                        <h3>Total Slots</h3>
+                        <p>${data.total}</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🚗</div>
+                        <h3>Occupied</h3>
+                        <p>${data.occupied}</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${occupancyPercent}%"></div>
+                        </div>
+                        <span class="progress-text">${occupancyPercent}% occupied</span>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🅿️</div>
+                        <h3>Available</h3>
+                        <p>${data.available}</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⏳</div>
+                        <h3>Waiting</h3>
+                        <p>${data.waiting}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                cardsDiv.innerHTML = '<div class="error">Error loading dashboard. Please check if the backend is running.</div>';
+            }
+        }
+        loadDashboard();
+    </script>
+</body>
+</html>

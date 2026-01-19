@@ -1,0 +1,12 @@
+{
+  "name": "vpms",
+  "version": "1.0.0",
+  "description": "Vehicle Parking Management System",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^25.0.0"
+  }
+}

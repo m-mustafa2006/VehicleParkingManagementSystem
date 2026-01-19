@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Vehicle</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h2>Search Vehicle</h2>
+        <form id="searchForm">
+            <input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+            <button type="submit" class="button">Search</button>
+        </form>
+        <div id="result"></div>
+        <div style="text-align: center;">
+            <button class="button secondary" onclick="window.location.href='../index.html'">Back to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/common.js"></script>
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const vehicleNumber = document.getElementById('vehicleNumber').value;
+            try {
+                const response = await fetch(`${API_BASE}/search?vehicleNumber=${encodeURIComponent(vehicleNumber)}`);
+                const result = await response.json();
+                if (result.found) {
+                    const v = result.vehicle;
+                    document.getElementById('result').innerHTML = `
+                        <h3>Vehicle Found</h3>
+                        <p>Vehicle Number: ${v.vehicleNumber}</p>
+                        <p>Vehicle Type: ${v.vehicleType}</p>
+                        <p>Slot Number: ${v.slotNumber}</p>
+                        <p>Arrival Time: ${formatTime(v.arrivalTime)}</p>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `<p class="error">${result.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<p class="error">Error searching vehicle</p>';
+            }
+        });
+    </script>
+</body>
+</html>

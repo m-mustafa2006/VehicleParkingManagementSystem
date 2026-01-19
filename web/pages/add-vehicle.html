@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Vehicle Entry</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h2>Add Vehicle Entry</h2>
+        <form id="addForm">
+            <input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+            <select id="vehicleType" required>
+                <option value="">Select Vehicle Type</option>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Motorcycle">Motorcycle</option>
+                <option value="Scooter">Scooter</option>
+                <option value="Van">Van</option>
+                <option value="Bus">Bus</option>
+                <option value="Truck">Truck</option>
+                <option value="Bicycle">Bicycle</option>
+                <option value="Electric Vehicle">Electric Vehicle</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="number" id="slotNumber" placeholder="Slot Number (optional)" min="1">
+            <input type="text" id="arrivalTime" readonly>
+            <button type="submit" class="button">Add Vehicle</button>
+        </form>
+        <div id="message"></div>
+        <div style="text-align: center;">
+            <button class="button secondary" onclick="window.location.href='../index.html'">Back to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/common.js"></script>
+    <script>
+        document.getElementById('arrivalTime').value = new Date().toLocaleString();
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const vehicleNumber = document.getElementById('vehicleNumber').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const slotNumber = document.getElementById('slotNumber').value;
+            let data = `vehicleNumber=${encodeURIComponent(vehicleNumber)}&vehicleType=${encodeURIComponent(vehicleType)}`;
+            if (slotNumber) {
+                data += `&slotNumber=${encodeURIComponent(slotNumber)}`;
+            }
+            try {
+                const response = await fetch(`${API_BASE}/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: data
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    showMessage('message', result.message, 'success');
+                    setTimeout(() => window.location.href = 'active-vehicles.html', 2000);
+                } else {
+                    showMessage('message', result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('message', 'Error adding vehicle', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

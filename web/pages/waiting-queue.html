@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting Queue</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+
+    <main class="container">
+        <h2>Waiting Queue</h2>
+        <p class="subtitle">Vehicles waiting for available parking slots</p>
+        
+        <div id="queueContainer" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Vehicle Number</th>
+                        <th>Vehicle Type</th>
+                        <th>Arrival Time</th>
+                        <th>Wait Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="queueTable">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px;">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="emptyMessage" class="alert alert-info" style="display: none;">
+            <p>No vehicles are currently waiting for parking.</p>
+        </div>
+
+        <a href="../index.html" class="button secondary">Back to Dashboard</a>
+    </main>
+
+    <script src="../js/common.js"></script>
+    <script>
+        async function loadWaitingQueue() {
+            try {
+                const response = await fetch(`${API_BASE}/waiting`);
+                const data = await response.json();
+                const tbody = document.getElementById('queueTable');
+                const queueContainer = document.getElementById('queueContainer');
+                const emptyMessage = document.getElementById('emptyMessage');
+
+                if (data.vehicles && data.vehicles.length > 0) {
+                    queueContainer.style.display = 'block';
+                    emptyMessage.style.display = 'none';
+                    tbody.innerHTML = '';
+
+                    data.vehicles.forEach(vehicle => {
+                        const arrivalTime = new Date(vehicle.arrivalTime);
+                        const now = new Date();
+                        const waitDuration = formatDuration(now - arrivalTime);
+
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${vehicle.vehicleNumber}</td>
+                            <td>${vehicle.vehicleType}</td>
+                            <td>${formatTime(arrivalTime)}</td>
+                            <td>${waitDuration}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    queueContainer.style.display = 'none';
+                    emptyMessage.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading waiting queue:', error);
+                showMessage('Error loading waiting queue', 'error');
+            }
+        }
+
+        // Load waiting queue on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWaitingQueue();
+            setActiveNav();
+            // Refresh every 5 seconds
+            setInterval(loadWaitingQueue, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Parked Vehicles</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h2>Active Parked Vehicles</h2>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem;">
+            <button class="button" onclick="loadVehicles('arrival')">Sort by Arrival</button>
+            <button class="button" onclick="loadVehicles('slot')">Sort by Slot</button>
+            <button class="button" onclick="loadVehicles('vehicle')">Sort by Vehicle</button>
+        </div>
+        <table id="vehicleTable">
+            <thead>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <th>Vehicle Type</th>
+                    <th>Slot Number</th>
+                    <th>Arrival Time</th>
+                </tr>
+            </thead>
+            <tbody id="vehicleBody">
+            </tbody>
+        </table>
+        <div style="text-align: center;">
+            <button class="button secondary" onclick="window.location.href='../index.html'">Back to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/common.js"></script>
+    <script>
+        async function loadVehicles(sort) {
+            let url = `${API_BASE}/active`;
+            if (sort) url += `?sort=${sort}`;
+            console.log('Fetching URL:', url);
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const tbody = document.getElementById('vehicleBody');
+                tbody.innerHTML = '';
+                data.vehicles.forEach(v => {
+                    const row = `<tr>
+                        <td>${v.vehicleNumber}</td>
+                        <td>${v.vehicleType}</td>
+                        <td>${v.slotNumber}</td>
+                        <td>${formatTime(v.arrivalTime)}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVehicles();
+            setActiveNav();
+        });
+    </script>
+</body>
+</html>

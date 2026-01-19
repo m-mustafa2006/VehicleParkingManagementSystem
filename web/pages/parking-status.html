@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Status</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h2>Parking Status</h2>
+        <div id="status">
+            <!-- Status will be loaded here -->
+        </div>
+        <div style="text-align: center;">
+            <button class="button secondary" onclick="window.location.href='../index.html'">Back to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/common.js"></script>
+    <script>
+        async function loadStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                document.getElementById('status').innerHTML = `
+                    <div class="card">
+                        <h3>Total Slots</h3>
+                        <p>${data.total}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Occupied Slots</h3>
+                        <p>${data.occupied}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Available Slots</h3>
+                        <p>${data.available}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Waiting Queue</h3>
+                        <p>${data.waiting}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+        loadStatus();
+    </script>
+</body>
+</html>

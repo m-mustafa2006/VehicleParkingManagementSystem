@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Exit</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="../index.html">🏠 Dashboard</a>
+        <a href="add-vehicle.html">➕ Add Vehicle</a>
+        <a href="active-vehicles.html">🚗 Active Vehicles</a>
+        <a href="exit-vehicle.html">🚪 Exit Vehicle</a>
+        <a href="waiting-queue.html">⏳ Waiting Queue</a>
+        <a href="search.html">🔍 Search Vehicle</a>
+        <a href="recent-exits.html">📋 Recent Exits</a>
+        <a href="parking-status.html">📊 Parking Status</a>
+    </nav>
+    <div class="container">
+        <h2>Vehicle Exit</h2>
+        <form id="exitForm">
+            <input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+            <button type="submit" class="button">Exit Vehicle</button>
+        </form>
+        <div id="result"></div>
+        <div id="message"></div>
+        <div style="text-align: center;">
+            <button class="button secondary" onclick="window.location.href='../index.html'">Back to Dashboard</button>
+        </div>
+    </div>
+    <script src="../js/common.js"></script>
+    <script>
+        document.getElementById('exitForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const vehicleNumber = document.getElementById('vehicleNumber').value;
+            const data = `vehicleNumber=${encodeURIComponent(vehicleNumber)}`;
+            try {
+                const response = await fetch(`${API_BASE}/exit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: data
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    document.getElementById('result').innerHTML = `
+                        <p>Exit Time: ${formatTime(result.exitTime)}</p>
+                        <p>Parking Duration: ${formatDuration(result.duration)}</p>
+                    `;
+                    showMessage('message', 'Vehicle exited successfully', 'success');
+                    setTimeout(() => window.location.href = 'recent-exits.html', 2000);
+                } else {
+                    showMessage('message', result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('message', 'Error exiting vehicle', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

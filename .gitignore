@@ -1,0 +1,25 @@
+# Node modules
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Java compiled files
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Electron
+dist/
+release/
